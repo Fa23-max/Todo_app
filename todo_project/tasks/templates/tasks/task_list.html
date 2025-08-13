@@ -1,0 +1,47 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<form method="post" action="{% url 'task_create' %}">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Enter a new task" required>
+    <br><br>
+    <label for="start_time">Start Time:</label>
+    <input type="datetime-local" name="start_time" id="start_time">
+    <br><br>
+    <label for="end_time">End Time:</label>
+    <input type="datetime-local" name="end_time" id="end_time">
+    <br><br>
+    <input type="submit" value="Add Task">
+</form>
+
+{% if tasks %}
+<ul class="task-list">
+    {% for task in tasks %}
+    <li class="task-item">
+        <span class="task-title {% if task.completed %}completed{% endif %}">
+            {{ task.title }}
+            {% if task.start_time or task.end_time %}
+                <br>
+                <small>
+                    {% if task.start_time %}Start: {{ task.start_time|date:"M d, Y H:i" }}{% endif %}
+                    {% if task.end_time %}End: {{ task.end_time|date:"M d, Y H:i" }}{% endif %}
+                </small>
+            {% endif %}
+        </span>
+        <div class="task-actions">
+            <form method="post" action="{% url 'task_update' task.pk %}">
+                {% csrf_token %}
+                <input type="submit" class="btn btn-update" value="{% if task.completed %}Undo{% else %}Complete{% endif %}">
+            </form>
+            <form method="post" action="{% url 'task_delete' task.pk %}">
+                {% csrf_token %}
+                <input type="submit" class="btn btn-delete" value="Delete">
+            </form>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No tasks yet. Add a new task above!</p>
+{% endif %}
+{% endblock %}
